@@ -39,7 +39,7 @@ body {
   color: var(--brutal-black);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* ----- Page ----- */
@@ -1215,3 +1215,438 @@ body {
 .sidebar__menu-item:hover { background: rgba(255,255,255,.1); color: var(--brutal-white); }
 .sidebar__menu-item--danger { color: var(--brutal-red); }
 .sidebar__menu-item--danger:hover { background: rgba(220,38,38,.15); color: #fca5a5; }
+
+
+/* =========================================================
+   SETTINGS PAGE — Sidebar menu + content panels
+   ========================================================= */
+
+/* ── Layout: sidebar menu + content ── */
+.settings-layout {
+  display: flex;
+  gap: 0;
+  flex: 1;
+  border: var(--brutal-border);
+  box-shadow: var(--brutal-shadow);
+  background: var(--brutal-white);
+}
+
+/* ── Sidebar menu ── */
+.settings-menu {
+  width: 200px;
+  min-width: 200px;
+  background: #f8f7f4;
+  border-right: var(--brutal-border);
+  padding: .75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+
+.settings-menu-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
+  font-size: .875rem;
+  font-weight: 600;
+  font-family: var(--brutal-font);
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  color: var(--brutal-gray-dark);
+  text-align: left;
+  transition: background .12s, color .12s, border-color .12s;
+}
+
+.settings-menu-item:hover {
+  background: rgba(0, 0, 0, .04);
+  color: var(--brutal-black);
+}
+
+.settings-menu-item--active {
+  background: var(--brutal-white);
+  color: var(--brutal-black);
+  border-left-color: var(--brutal-black);
+  font-weight: 800;
+}
+
+.settings-menu-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.settings-menu-label {
+  flex: 1;
+}
+
+/* ── Content area ── */
+.settings-content {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem;
+}
+
+/* ── Panel (each section) ── */
+.settings-panel {
+  max-width: 600px;
+}
+
+.settings-panel-header {
+  margin-bottom: 1.75rem;
+}
+
+.settings-panel-title {
+  font-size: 1.375rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: var(--brutal-black);
+  margin: 0;
+}
+
+.settings-panel-desc {
+  margin: .375rem 0 0;
+  font-size: .875rem;
+  color: var(--brutal-gray-dark);
+  line-height: 1.5;
+}
+
+/* ── Profile avatar section ── */
+.settings-profile-block {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1.5px solid var(--brutal-gray);
+}
+
+.settings-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.settings-avatar {
+  width: 64px;
+  height: 64px;
+  background: var(--brutal-yellow);
+  color: var(--brutal-black);
+  border: var(--brutal-border);
+  box-shadow: 3px 3px 0 var(--brutal-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.375rem;
+  letter-spacing: .02em;
+  flex-shrink: 0;
+}
+
+.settings-avatar-info {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+}
+
+.settings-avatar-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--brutal-black);
+  margin: 0;
+}
+
+.settings-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .2rem .6rem;
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border: 1.5px solid currentColor;
+  width: fit-content;
+}
+
+.settings-role-badge--admin {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.settings-role-badge--user {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ── Profile fields ── */
+.settings-fields-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.settings-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.settings-field-label {
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--brutal-gray-dark);
+}
+
+.settings-field-value {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--brutal-black);
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--brutal-gray);
+}
+
+/* ── Invite form ── */
+.settings-invite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.settings-invite-actions {
+  padding-top: .5rem;
+}
+
+/* ── Success banner after invite ── */
+.settings-success-banner {
+  border: 2px solid var(--brutal-green);
+  background: #f0fdf4;
+  margin-bottom: 1.5rem;
+}
+
+.settings-success-banner__header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1rem;
+  background: var(--brutal-green);
+  color: var(--brutal-white);
+  font-size: .875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.settings-success-banner__body {
+  padding: 1rem 1.25rem;
+}
+
+.settings-success-banner__body p {
+  margin: 0 0 .75rem;
+  font-size: .875rem;
+  color: var(--brutal-black);
+  line-height: 1.5;
+}
+
+/* (credentials removed — now using invite link flow) */
+
+.settings-success-note {
+  font-size: .8rem !important;
+  font-style: italic;
+  color: var(--brutal-gray-dark) !important;
+}
+
+.settings-success-dismiss {
+  display: block;
+  width: 100%;
+  padding: .6rem;
+  font-size: .8rem;
+  font-weight: 700;
+  font-family: var(--brutal-font);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: none;
+  border: none;
+  border-top: 1.5px solid var(--brutal-green);
+  color: var(--brutal-green);
+  cursor: pointer;
+  transition: background .1s;
+}
+
+.settings-success-dismiss:hover {
+  background: rgba(22, 163, 74, .08);
+}
+
+/* ── Invite link box ── */
+.settings-invite-link-box {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.settings-invite-link-value {
+  flex: 1;
+  font-size: .8rem;
+  font-weight: 600;
+  font-family: monospace;
+  background: var(--brutal-white);
+  border: 1.5px solid var(--brutal-gray);
+  padding: .5rem .75rem;
+  color: var(--brutal-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-invite-link-copy {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--brutal-black);
+  background: var(--brutal-yellow);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: transform .1s, box-shadow .1s;
+}
+
+.settings-invite-link-copy:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--brutal-black);
+}
+
+/* ── Sent Invitations list ── */
+.settings-invites-list {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: var(--brutal-border);
+}
+
+.settings-invites-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: var(--brutal-black);
+  margin: 0 0 1rem;
+}
+
+.settings-invites-loading {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--brutal-gray-dark);
+  font-size: .875rem;
+  font-weight: 600;
+  padding: 1rem 0;
+}
+
+.settings-invites-empty {
+  color: var(--brutal-gray-dark);
+  font-size: .875rem;
+  font-weight: 600;
+  padding: 1rem 0;
+}
+
+.settings-invites-table-wrap {
+  border: 1.5px solid var(--brutal-black);
+  overflow-x: auto;
+}
+
+.settings-invites-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+
+.settings-invites-table thead tr {
+  background: var(--brutal-black);
+  color: var(--brutal-white);
+}
+
+.settings-invites-table th {
+  padding: .6rem .75rem;
+  text-align: left;
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+.settings-invites-table td {
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--brutal-gray);
+  color: var(--brutal-black);
+  white-space: nowrap;
+}
+
+.settings-invites-table tr:last-child td {
+  border-bottom: none;
+}
+
+.settings-invites-table tr:hover td {
+  background: #faf8f4;
+}
+
+.settings-invites-td--bold {
+  font-weight: 700;
+}
+
+.settings-panel--wide {
+  max-width: 800px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .settings-layout {
+    flex-direction: column;
+  }
+
+  .settings-menu {
+    width: 100%;
+    min-width: 100%;
+    flex-direction: row;
+    border-right: none;
+    border-bottom: var(--brutal-border);
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .settings-menu-item {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    padding: .75rem 1.25rem;
+    white-space: nowrap;
+  }
+
+  .settings-menu-item--active {
+    border-bottom-color: var(--brutal-black);
+    border-left-color: transparent;
+  }
+
+  .settings-content {
+    padding: 1.5rem;
+  }
+
+  .settings-field-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .settings-avatar-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

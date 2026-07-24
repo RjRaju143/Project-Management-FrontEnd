@@ -8,6 +8,7 @@ import ClientsPage from './pages/ClientsPage'
 import DashboardPage from './pages/DashboardPage'
 import LeadsPage from './pages/LeadsPage'
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import SettingsPage from './pages/SettingsPage'
 
 export default function App() {
@@ -20,6 +21,9 @@ export default function App() {
             <Route element={<GuestRoute />}>
               <Route path="/login" element={<LoginPage />} />
             </Route>
+
+            {/* Public — invite registration */}
+            <Route path="/register/:token" element={<RegisterPage />} />
 
             {/* Protected — all share the sidebar layout */}
             <Route element={<ProtectedRoute />}>

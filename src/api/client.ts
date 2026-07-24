@@ -6,13 +6,13 @@ const apiClient = axios.create({
   withCredentials: true, // Send session cookie with every request
 })
 
-// 401 → redirect to login
+// 401 → redirect to login (skip for register/invite pages)
 apiClient.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401) {
       const path = window.location.pathname
-      if (path !== '/login') {
+      if (path !== '/login' && !path.startsWith('/register')) {
         window.location.href = '/login'
       }
     }
