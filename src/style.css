@@ -1559,6 +1559,15 @@ body {
   padding: 1rem 0;
 }
 
+.settings-invites-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
 .settings-invites-table-wrap {
   border: 1.5px solid var(--brutal-black);
   overflow-x: auto;

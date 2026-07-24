@@ -6,7 +6,7 @@ import type { ActivityListParams, ActivityRecord, InviteRecord } from '../api/re
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
-type MenuItem = 'profile' | 'team' | 'invitations' | 'activity'
+type MenuItem = 'profile' | 'invitations' | 'activity'
 
 type InviteFormValues = {
   firstName: string
@@ -58,7 +58,8 @@ export default function SettingsPage() {
 
   const [activeMenu, setActiveMenu] = useState<MenuItem>('profile')
 
-  // Invite form state
+  // Invite modal state
+  const [inviteModalOpen, setInviteModalOpen] = useState(false)
   const [inviteValues, setInviteValues] = useState<InviteFormValues>(INITIAL_INVITE)
   const [inviteErrors, setInviteErrors] = useState<FormErrors>({})
   const [inviteTouched, setInviteTouched] = useState<Partial<Record<keyof InviteFormValues, boolean>>>({})
@@ -103,7 +104,7 @@ export default function SettingsPage() {
   }, [])
 
   useEffect(() => {
-    if (isAdmin && (activeMenu === 'team' || activeMenu === 'invitations')) {
+    if (isAdmin && activeMenu === 'invitations') {
       fetchInvites()
     }
   }, [isAdmin, activeMenu, fetchInvites])
@@ -118,6 +119,18 @@ export default function SettingsPage() {
       })
     }
   }, [isAdmin, activeMenu, activityPage, activityEntityFilter, activityActionFilter, fetchActivities])
+
+  function openInviteModal() {
+    setInviteValues(INITIAL_INVITE)
+    setInviteErrors({})
+    setInviteTouched({})
+    setInviteLink(null)
+    setInviteModalOpen(true)
+  }
+
+  function closeInviteModal() {
+    if (!isInviting) setInviteModalOpen(false)
+  }
 
   function handleInviteChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const key = e.target.name as keyof InviteFormValues
@@ -154,9 +167,6 @@ export default function SettingsPage() {
       })
       setInviteLink(result.inviteLink)
       showToast(`Invitation sent to ${inviteValues.email}!`, 'success')
-      setInviteValues(INITIAL_INVITE)
-      setInviteTouched({})
-      setInviteErrors({})
       fetchInvites()
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -204,15 +214,6 @@ export default function SettingsPage() {
             <span className="settings-menu-icon">👤</span>
             <span className="settings-menu-label">Profile</span>
           </button>
-          {isAdmin && (
-            <button
-              className={`settings-menu-item${activeMenu === 'team' ? ' settings-menu-item--active' : ''}`}
-              onClick={() => setActiveMenu('team')}
-            >
-              <span className="settings-menu-icon">👥</span>
-              <span className="settings-menu-label">Team</span>
-            </button>
-          )}
           {isAdmin && (
             <button
               className={`settings-menu-item${activeMenu === 'invitations' ? ' settings-menu-item--active' : ''}`}
@@ -289,130 +290,17 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Team Section */}
-          {activeMenu === 'team' && isAdmin && (
-            <div className="settings-panel settings-panel--wide">
-              <div className="settings-panel-header">
-                <h2 className="settings-panel-title">Invite Team Member</h2>
-                <p className="settings-panel-desc">Send an invitation link. The user will set their own password when they accept.</p>
-              </div>
-
-              {/* Invite link banner */}
-              {inviteLink && (
-                <div className="settings-success-banner">
-                  <div className="settings-success-banner__header">
-                    <span>✓</span> Invitation Created
-                  </div>
-                  <div className="settings-success-banner__body">
-                    <p>Share this link with the invited user:</p>
-                    <div className="settings-invite-link-box">
-                      <code className="settings-invite-link-value">{inviteLink}</code>
-                      <button
-                        type="button"
-                        className="settings-invite-link-copy"
-                        onClick={copyInviteLink}
-                        title="Copy to clipboard"
-                      >
-                        📋
-                      </button>
-                    </div>
-                    <p className="settings-success-note">The link expires in 7 days.</p>
-                  </div>
-                  <button className="settings-success-dismiss" onClick={() => setInviteLink(null)}>Dismiss</button>
-                </div>
-              )}
-
-              <form className="settings-invite-form" onSubmit={handleInviteSubmit} noValidate>
-                <div className="brutal-row brutal-row--2col">
-                  <div className="brutal-field">
-                    <label className="brutal-label" htmlFor="firstName">First Name <span className="brutal-required">*</span></label>
-                    <input
-                      id="firstName" name="firstName" type="text"
-                      className={`brutal-input${inviteTouched.firstName && inviteErrors.firstName ? ' brutal-input--error' : ''}`}
-                      value={inviteValues.firstName} onChange={handleInviteChange} onBlur={handleInviteBlur}
-                      placeholder="e.g. Rajesh" disabled={isInviting}
-                    />
-                    {inviteTouched.firstName && inviteErrors.firstName && (
-                      <span className="brutal-error-msg" role="alert">{inviteErrors.firstName}</span>
-                    )}
-                  </div>
-                  <div className="brutal-field">
-                    <label className="brutal-label" htmlFor="lastName">Last Name <span className="brutal-required">*</span></label>
-                    <input
-                      id="lastName" name="lastName" type="text"
-                      className={`brutal-input${inviteTouched.lastName && inviteErrors.lastName ? ' brutal-input--error' : ''}`}
-                      value={inviteValues.lastName} onChange={handleInviteChange} onBlur={handleInviteBlur}
-                      placeholder="e.g. Kumar" disabled={isInviting}
-                    />
-                    {inviteTouched.lastName && inviteErrors.lastName && (
-                      <span className="brutal-error-msg" role="alert">{inviteErrors.lastName}</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="brutal-row brutal-row--2col">
-                  <div className="brutal-field">
-                    <label className="brutal-label" htmlFor="username">Username <span className="brutal-required">*</span></label>
-                    <input
-                      id="username" name="username" type="text"
-                      className={`brutal-input${inviteTouched.username && inviteErrors.username ? ' brutal-input--error' : ''}`}
-                      value={inviteValues.username} onChange={handleInviteChange} onBlur={handleInviteBlur}
-                      placeholder="e.g. rajesh.kumar" disabled={isInviting}
-                    />
-                    {inviteTouched.username && inviteErrors.username && (
-                      <span className="brutal-error-msg" role="alert">{inviteErrors.username}</span>
-                    )}
-                  </div>
-                  <div className="brutal-field">
-                    <label className="brutal-label" htmlFor="userType">Role <span className="brutal-required">*</span></label>
-                    <select
-                      id="userType" name="userType"
-                      className="brutal-input brutal-select"
-                      value={inviteValues.userType}
-                      onChange={handleInviteChange} onBlur={handleInviteBlur}
-                      disabled={isInviting}
-                    >
-                      <option value="user">User</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="brutal-field">
-                  <label className="brutal-label" htmlFor="email">Email Address <span className="brutal-required">*</span></label>
-                  <input
-                    id="email" name="email" type="email"
-                    className={`brutal-input${inviteTouched.email && inviteErrors.email ? ' brutal-input--error' : ''}`}
-                    value={inviteValues.email} onChange={handleInviteChange} onBlur={handleInviteBlur}
-                    placeholder="e.g. rajesh@company.com" disabled={isInviting}
-                  />
-                  {inviteTouched.email && inviteErrors.email && (
-                    <span className="brutal-error-msg" role="alert">{inviteErrors.email}</span>
-                  )}
-                </div>
-
-                <div className="settings-invite-actions">
-                  <button
-                    type="submit"
-                    className="brutal-btn brutal-btn--primary"
-                    disabled={isInviting}
-                  >
-                    {isInviting
-                      ? <span className="brutal-btn__loading"><span className="brutal-spinner brutal-spinner--sm" aria-hidden="true" /> Sending…</span>
-                      : '📧 Send Invitation'}
-                  </button>
-                </div>
-              </form>
-
-            </div>
-          )}
-
           {/* Invitations Section */}
           {activeMenu === 'invitations' && isAdmin && (
             <div className="settings-panel settings-panel--wide">
-              <div className="settings-panel-header">
-                <h2 className="settings-panel-title">Invitations</h2>
-                <p className="settings-panel-desc">All invitations you have sent and their current status.</p>
+              <div className="settings-panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <h2 className="settings-panel-title">Invitations</h2>
+                  <p className="settings-panel-desc">All invitations you have sent and their current status.</p>
+                </div>
+                <button className="brutal-btn brutal-btn--primary brutal-btn--sm" onClick={openInviteModal}>
+                  + Invite User
+                </button>
               </div>
 
               {invitesLoading ? (
@@ -420,7 +308,12 @@ export default function SettingsPage() {
                   <div className="brutal-spinner brutal-spinner--sm" /> Loading…
                 </div>
               ) : invites.length === 0 ? (
-                <p className="settings-invites-empty">No invitations sent yet.</p>
+                <div className="settings-invites-empty-state">
+                  <p className="settings-invites-empty">No invitations sent yet.</p>
+                  <button className="brutal-btn brutal-btn--primary brutal-btn--sm" onClick={openInviteModal}>
+                    + Send Your First Invite
+                  </button>
+                </div>
               ) : (
                 <div className="settings-invites-table-wrap">
                   <table className="settings-invites-table">
@@ -463,7 +356,6 @@ export default function SettingsPage() {
                 <p className="settings-panel-desc">Track all actions performed by team members — creates, edits, deletes, and follow-ups.</p>
               </div>
 
-              {/* Filters */}
               <div className="settings-activity-filters">
                 <select
                   className="table-status-select"
@@ -542,6 +434,116 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* Invite User Modal */}
+      {inviteModalOpen && (
+        <>
+          <div className="modal-backdrop" onClick={closeInviteModal} />
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
+            <div className="modal__header">
+              <h2 id="invite-modal-title" className="modal__title">Invite User</h2>
+              <button className="modal__close" onClick={closeInviteModal} disabled={isInviting}>✕</button>
+            </div>
+
+            {inviteLink ? (
+              <div className="modal__body" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
+                <p style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '.5rem' }}>✓ Invitation Sent!</p>
+                <p style={{ fontSize: '.875rem', color: 'var(--brutal-gray-dark)' }}>
+                  The invite link has been sent to the user's email. Check the server console for details.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleInviteSubmit} noValidate>
+                <div className="modal__body">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <div className="brutal-row brutal-row--2col">
+                      <div className="brutal-field">
+                        <label className="brutal-label" htmlFor="firstName">First Name <span className="brutal-required">*</span></label>
+                        <input
+                          id="firstName" name="firstName" type="text"
+                          className={`brutal-input${inviteTouched.firstName && inviteErrors.firstName ? ' brutal-input--error' : ''}`}
+                          value={inviteValues.firstName} onChange={handleInviteChange} onBlur={handleInviteBlur}
+                          placeholder="e.g. Rajesh" disabled={isInviting}
+                        />
+                        {inviteTouched.firstName && inviteErrors.firstName && (
+                          <span className="brutal-error-msg" role="alert">{inviteErrors.firstName}</span>
+                        )}
+                      </div>
+                      <div className="brutal-field">
+                        <label className="brutal-label" htmlFor="lastName">Last Name <span className="brutal-required">*</span></label>
+                        <input
+                          id="lastName" name="lastName" type="text"
+                          className={`brutal-input${inviteTouched.lastName && inviteErrors.lastName ? ' brutal-input--error' : ''}`}
+                          value={inviteValues.lastName} onChange={handleInviteChange} onBlur={handleInviteBlur}
+                          placeholder="e.g. Kumar" disabled={isInviting}
+                        />
+                        {inviteTouched.lastName && inviteErrors.lastName && (
+                          <span className="brutal-error-msg" role="alert">{inviteErrors.lastName}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="brutal-row brutal-row--2col">
+                      <div className="brutal-field">
+                        <label className="brutal-label" htmlFor="username">Username <span className="brutal-required">*</span></label>
+                        <input
+                          id="username" name="username" type="text"
+                          className={`brutal-input${inviteTouched.username && inviteErrors.username ? ' brutal-input--error' : ''}`}
+                          value={inviteValues.username} onChange={handleInviteChange} onBlur={handleInviteBlur}
+                          placeholder="e.g. rajesh.kumar" disabled={isInviting}
+                        />
+                        {inviteTouched.username && inviteErrors.username && (
+                          <span className="brutal-error-msg" role="alert">{inviteErrors.username}</span>
+                        )}
+                      </div>
+                      <div className="brutal-field">
+                        <label className="brutal-label" htmlFor="userType">Role <span className="brutal-required">*</span></label>
+                        <select
+                          id="userType" name="userType"
+                          className="brutal-input brutal-select"
+                          value={inviteValues.userType}
+                          onChange={handleInviteChange} onBlur={handleInviteBlur}
+                          disabled={isInviting}
+                        >
+                          <option value="user">User</option>
+                          <option value="admin">Admin</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="brutal-field">
+                      <label className="brutal-label" htmlFor="email">Email Address <span className="brutal-required">*</span></label>
+                      <input
+                        id="email" name="email" type="email"
+                        className={`brutal-input${inviteTouched.email && inviteErrors.email ? ' brutal-input--error' : ''}`}
+                        value={inviteValues.email} onChange={handleInviteChange} onBlur={handleInviteBlur}
+                        placeholder="e.g. rajesh@company.com" disabled={isInviting}
+                      />
+                      {inviteTouched.email && inviteErrors.email && (
+                        <span className="brutal-error-msg" role="alert">{inviteErrors.email}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="modal__footer">
+                  <button type="button" className="brutal-btn brutal-btn--ghost-dark brutal-btn--sm" onClick={closeInviteModal} disabled={isInviting}>Cancel</button>
+                  <button type="submit" className="brutal-btn brutal-btn--primary brutal-btn--sm" disabled={isInviting}>
+                    {isInviting
+                      ? <span className="brutal-btn__loading"><span className="brutal-spinner brutal-spinner--sm" aria-hidden="true" /> Sending…</span>
+                      : '📧 Send Invitation'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {inviteLink && (
+              <div className="modal__footer">
+                <button className="brutal-btn brutal-btn--primary brutal-btn--sm" onClick={closeInviteModal}>Done</button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }
