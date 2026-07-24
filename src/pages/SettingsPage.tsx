@@ -6,7 +6,7 @@ import type { ActivityListParams, ActivityRecord, InviteRecord } from '../api/re
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
-type MenuItem = 'profile' | 'team' | 'activity'
+type MenuItem = 'profile' | 'team' | 'invitations' | 'activity'
 
 type InviteFormValues = {
   firstName: string
@@ -103,7 +103,7 @@ export default function SettingsPage() {
   }, [])
 
   useEffect(() => {
-    if (isAdmin && activeMenu === 'team') {
+    if (isAdmin && (activeMenu === 'team' || activeMenu === 'invitations')) {
       fetchInvites()
     }
   }, [isAdmin, activeMenu, fetchInvites])
@@ -211,6 +211,15 @@ export default function SettingsPage() {
             >
               <span className="settings-menu-icon">👥</span>
               <span className="settings-menu-label">Team</span>
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              className={`settings-menu-item${activeMenu === 'invitations' ? ' settings-menu-item--active' : ''}`}
+              onClick={() => setActiveMenu('invitations')}
+            >
+              <span className="settings-menu-icon">✉️</span>
+              <span className="settings-menu-label">Invitations</span>
             </button>
           )}
           {isAdmin && (
@@ -395,48 +404,54 @@ export default function SettingsPage() {
                 </div>
               </form>
 
-              {/* Sent Invitations List */}
-              <div className="settings-invites-list">
-                <h3 className="settings-invites-title">Sent Invitations</h3>
+            </div>
+          )}
 
-                {invitesLoading ? (
-                  <div className="settings-invites-loading">
-                    <div className="brutal-spinner brutal-spinner--sm" /> Loading…
-                  </div>
-                ) : invites.length === 0 ? (
-                  <p className="settings-invites-empty">No invitations sent yet.</p>
-                ) : (
-                  <div className="settings-invites-table-wrap">
-                    <table className="settings-invites-table">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>Email</th>
-                          <th>Username</th>
-                          <th>Role</th>
-                          <th>Status</th>
-                          <th>Invited On</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {invites.map((inv) => {
-                          const status = getInviteStatus(inv)
-                          return (
-                            <tr key={inv.id}>
-                              <td className="settings-invites-td--bold">{inv.firstName} {inv.lastName}</td>
-                              <td>{inv.email}</td>
-                              <td>@{inv.username}</td>
-                              <td style={{ textTransform: 'capitalize' }}>{inv.userType}</td>
-                              <td><span className={status.className}>{status.label}</span></td>
-                              <td>{formatDate(inv.createdAt)}</td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+          {/* Invitations Section */}
+          {activeMenu === 'invitations' && isAdmin && (
+            <div className="settings-panel settings-panel--wide">
+              <div className="settings-panel-header">
+                <h2 className="settings-panel-title">Invitations</h2>
+                <p className="settings-panel-desc">All invitations you have sent and their current status.</p>
               </div>
+
+              {invitesLoading ? (
+                <div className="settings-invites-loading">
+                  <div className="brutal-spinner brutal-spinner--sm" /> Loading…
+                </div>
+              ) : invites.length === 0 ? (
+                <p className="settings-invites-empty">No invitations sent yet.</p>
+              ) : (
+                <div className="settings-invites-table-wrap">
+                  <table className="settings-invites-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Invited On</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {invites.map((inv) => {
+                        const status = getInviteStatus(inv)
+                        return (
+                          <tr key={inv.id}>
+                            <td className="settings-invites-td--bold">{inv.firstName} {inv.lastName}</td>
+                            <td>{inv.email}</td>
+                            <td>@{inv.username}</td>
+                            <td style={{ textTransform: 'capitalize' }}>{inv.userType}</td>
+                            <td><span className={status.className}>{status.label}</span></td>
+                            <td>{formatDate(inv.createdAt)}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
