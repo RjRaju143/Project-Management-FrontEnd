@@ -180,13 +180,6 @@ export default function SettingsPage() {
     }
   }
 
-  function copyInviteLink() {
-    if (inviteLink) {
-      navigator.clipboard.writeText(inviteLink)
-      showToast('Invite link copied to clipboard!', 'success')
-    }
-  }
-
   function getInviteStatus(inv: InviteRecord): { label: string; className: string } {
     if (inv.accepted) return { label: 'Accepted', className: 'badge badge--green' }
     if (new Date(inv.expiresAt) < new Date()) return { label: 'Expired', className: 'badge badge--red' }
