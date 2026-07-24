@@ -442,7 +442,7 @@ export default function SettingsPage() {
               <div className="modal__body" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
                 <p style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '.5rem' }}>✓ Invitation Sent!</p>
                 <p style={{ fontSize: '.875rem', color: 'var(--brutal-gray-dark)' }}>
-                  The invite link has been sent to the user's email. Check the server console for details.
+                  The invite link has been sent to the user's email.
                 </p>
               </div>
             ) : (
