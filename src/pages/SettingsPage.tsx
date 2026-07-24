@@ -1,12 +1,12 @@
 import axios from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { getInvites, inviteUser } from '../api/requester'
-import type { InviteRecord } from '../api/requester'
+import { getActivities, getInvites, inviteUser } from '../api/requester'
+import type { ActivityListParams, ActivityRecord, InviteRecord } from '../api/requester'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
-type MenuItem = 'profile' | 'team'
+type MenuItem = 'profile' | 'team' | 'activity'
 
 type InviteFormValues = {
   firstName: string
@@ -41,6 +41,16 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: '2-digit' })
 }
 
+function getActionBadgeClass(action: string): string {
+  switch (action) {
+    case 'created': return 'badge--green'
+    case 'updated': return 'badge--blue'
+    case 'deleted': return 'badge--red'
+    case 'followed_up': return 'badge--purple'
+    default: return 'badge--gray'
+  }
+}
+
 export default function SettingsPage() {
   const { requester } = useAuth()
   const { showToast } = useToast()
@@ -59,6 +69,14 @@ export default function SettingsPage() {
   const [invites, setInvites] = useState<InviteRecord[]>([])
   const [invitesLoading, setInvitesLoading] = useState(false)
 
+  // Activity state
+  const [activities, setActivities] = useState<ActivityRecord[]>([])
+  const [activityPagination, setActivityPagination] = useState({ total: 0, page: 1, limit: 30, totalPages: 1 })
+  const [activityLoading, setActivityLoading] = useState(false)
+  const [activityPage, setActivityPage] = useState(1)
+  const [activityEntityFilter, setActivityEntityFilter] = useState('')
+  const [activityActionFilter, setActivityActionFilter] = useState('')
+
   const fetchInvites = useCallback(async () => {
     setInvitesLoading(true)
     try {
@@ -71,11 +89,35 @@ export default function SettingsPage() {
     }
   }, [])
 
+  const fetchActivities = useCallback(async (params: ActivityListParams) => {
+    setActivityLoading(true)
+    try {
+      const result = await getActivities(params)
+      setActivities(result.activities)
+      setActivityPagination(result.pagination)
+    } catch {
+      // silently fail
+    } finally {
+      setActivityLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     if (isAdmin && activeMenu === 'team') {
       fetchInvites()
     }
   }, [isAdmin, activeMenu, fetchInvites])
+
+  useEffect(() => {
+    if (isAdmin && activeMenu === 'activity') {
+      fetchActivities({
+        page: activityPage,
+        limit: 30,
+        entity: activityEntityFilter || undefined,
+        action: activityActionFilter || undefined,
+      })
+    }
+  }, [isAdmin, activeMenu, activityPage, activityEntityFilter, activityActionFilter, fetchActivities])
 
   function handleInviteChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const key = e.target.name as keyof InviteFormValues
@@ -169,6 +211,15 @@ export default function SettingsPage() {
             >
               <span className="settings-menu-icon">👥</span>
               <span className="settings-menu-label">Team</span>
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              className={`settings-menu-item${activeMenu === 'activity' ? ' settings-menu-item--active' : ''}`}
+              onClick={() => setActiveMenu('activity')}
+            >
+              <span className="settings-menu-icon">📋</span>
+              <span className="settings-menu-label">Activity</span>
             </button>
           )}
         </nav>
@@ -386,6 +437,92 @@ export default function SettingsPage() {
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {/* Activity Section */}
+          {activeMenu === 'activity' && isAdmin && (
+            <div className="settings-panel settings-panel--wide">
+              <div className="settings-panel-header">
+                <h2 className="settings-panel-title">Activity Log</h2>
+                <p className="settings-panel-desc">Track all actions performed by team members — creates, edits, deletes, and follow-ups.</p>
+              </div>
+
+              {/* Filters */}
+              <div className="settings-activity-filters">
+                <select
+                  className="table-status-select"
+                  value={activityEntityFilter}
+                  onChange={(e) => { setActivityEntityFilter(e.target.value); setActivityPage(1) }}
+                  aria-label="Filter by type"
+                >
+                  <option value="">All Types</option>
+                  <option value="lead">Lead</option>
+                  <option value="project">Project</option>
+                </select>
+                <select
+                  className="table-status-select"
+                  value={activityActionFilter}
+                  onChange={(e) => { setActivityActionFilter(e.target.value); setActivityPage(1) }}
+                  aria-label="Filter by action"
+                >
+                  <option value="">All Actions</option>
+                  <option value="created">Created</option>
+                  <option value="updated">Updated</option>
+                  <option value="deleted">Deleted</option>
+                  <option value="followed_up">Followed Up</option>
+                </select>
+              </div>
+
+              {activityLoading ? (
+                <div className="settings-invites-loading">
+                  <div className="brutal-spinner brutal-spinner--sm" /> Loading activity…
+                </div>
+              ) : activities.length === 0 ? (
+                <p className="settings-invites-empty">No activity recorded yet.</p>
+              ) : (
+                <>
+                  <div className="settings-invites-table-wrap">
+                    <table className="settings-invites-table">
+                      <thead>
+                        <tr>
+                          <th>User</th>
+                          <th>Action</th>
+                          <th>Type</th>
+                          <th>Record</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activities.map((act) => (
+                          <tr key={act._id}>
+                            <td className="settings-invites-td--bold">
+                              {act.user.firstName} {act.user.lastName}
+                              <span style={{ display: 'block', fontSize: '.7rem', color: 'var(--brutal-gray-dark)' }}>@{act.user.username}</span>
+                            </td>
+                            <td>
+                              <span className={`badge ${getActionBadgeClass(act.action)}`}>
+                                {act.action.replace('_', ' ')}
+                              </span>
+                            </td>
+                            <td style={{ textTransform: 'capitalize' }}>{act.entity}</td>
+                            <td>{act.entityName || '—'}</td>
+                            <td>{formatDate(act.createdAt)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {activityPagination.totalPages > 1 && (
+                    <div className="table-pagination" style={{ marginTop: '1rem' }}>
+                      <button className="brutal-btn brutal-btn--ghost-dark brutal-btn--sm" disabled={activityPage === 1} onClick={() => setActivityPage((p) => p - 1)}>← Prev</button>
+                      <span className="table-pagination__info">Page {activityPagination.page} of {activityPagination.totalPages}</span>
+                      <button className="brutal-btn brutal-btn--ghost-dark brutal-btn--sm" disabled={activityPage === activityPagination.totalPages} onClick={() => setActivityPage((p) => p + 1)}>Next →</button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>

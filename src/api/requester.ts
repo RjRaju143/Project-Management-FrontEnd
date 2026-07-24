@@ -110,3 +110,33 @@ export async function getInvites(): Promise<{ invites: InviteRecord[] }> {
   const { data } = await apiClient.get<{ invites: InviteRecord[] }>('/user/invites')
   return data
 }
+
+// ── Activity log ──
+
+export type ActivityRecord = {
+  _id: string
+  user: { _id: string; firstName: string; lastName: string; username: string }
+  action: 'created' | 'updated' | 'deleted' | 'followed_up'
+  entity: 'lead' | 'project'
+  entityId: string
+  entityName: string
+  changes: Record<string, unknown> | null
+  createdAt: string
+}
+
+export type ActivityListResponse = {
+  activities: ActivityRecord[]
+  pagination: { total: number; page: number; limit: number; totalPages: number }
+}
+
+export type ActivityListParams = {
+  page?: number
+  limit?: number
+  entity?: string
+  action?: string
+}
+
+export async function getActivities(params?: ActivityListParams): Promise<ActivityListResponse> {
+  const { data } = await apiClient.get<ActivityListResponse>('/user/activities', { params })
+  return data
+}

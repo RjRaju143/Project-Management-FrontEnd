@@ -1608,6 +1608,14 @@ body {
   max-width: 800px;
 }
 
+/* ── Activity filters ── */
+.settings-activity-filters {
+  display: flex;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .settings-layout {
